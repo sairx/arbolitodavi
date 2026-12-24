@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feliz Navidad, mi Davi ❤️</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--oro:#ffd36b;--rosa:#ff9ec1}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:'Quicksand',system-ui,sans-serif;color:#fff;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;text-align:center;padding:12px;
+background:radial-gradient(circle at 50% 30%,#5a3a7a,transparent 60%),linear-gradient(180deg,#1d1740,#3d2a64 60%,#6b3a6e)}
+canvas{position:fixed;inset:0;pointer-events:none}
+h1{font-family:'Dancing Script',cursive;font-size:clamp(2rem,8vw,3.4rem);line-height:1.1;text-shadow:0 0 18px rgba(255,158,193,.7);position:relative}
+.tree{position:relative;width:min(78vw,340px,44svh);height:auto;overflow:visible;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tier{fill:#1f6b4a;stroke:#2f9a6a;stroke-width:2;stroke-linejoin:round;transition:fill 1s}
+.on .tier{fill:#2a8a5e}
+.led{fill:#6a5a7a;transition:fill .6s}
+.on .led{animation:tw 1.6s ease-in-out infinite}
+.on .led:nth-child(3n){fill:#ffd36b}.on .led:nth-child(3n+1){fill:#ff9ec1;animation-delay:.5s}.on .led:nth-child(3n+2){fill:#d8b8ff;animation-delay:1s}
+@keyframes tw{50%{opacity:.35;transform:scale(.7)}}
+.led,.orn{transform-box:fill-box;transform-origin:center}
+.star{fill:#8a7a5a;transition:fill .8s;transform-box:fill-box;transform-origin:center}
+.on .star{fill:var(--oro);filter:drop-shadow(0 0 10px #ffd36b);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.18)}}
+.orn{cursor:pointer;transition:transform .25s}.orn:hover{transform:scale(1.35)}
+.msg{font-family:'Dancing Script',cursive;font-size:clamp(1.8rem,7vw,2.8rem);min-height:1.3em;color:#ffe9f1;text-shadow:0 0 14px rgba(255,158,193,.9);opacity:0;transform:translateY(10px);transition:all 1s;position:relative}
+.on-msg{opacity:1;transform:none}
+.sub{min-height:1.5em;font-size:1rem;opacity:.9;position:relative}
+button{font:600 1rem 'Quicksand',sans-serif;padding:.8rem 1.8rem;border-radius:99px;cursor:pointer;color:#5b2a4c;border:2px solid var(--oro);background:linear-gradient(135deg,#ffe1ec,#f4d6ff);box-shadow:0 8px 20px rgba(255,158,193,.35);transition:transform .25s;position:relative}
+button:hover{transform:translateY(-3px) scale(1.04)}
+:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+.btns{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;position:relative}
+.toast{position:fixed;z-index:9;left:50%;top:14px;transform:translate(-50%,-90px);background:#fff;color:#5b2a4c;border:2px solid var(--rosa);border-radius:14px;padding:8px 14px;max-width:92%;font-weight:600;font-size:.9rem;transition:transform .4s}
+.toast.show{transform:translate(-50%,0)}
+#song.playing{background:linear-gradient(135deg,#ff9ec1,#c9a8ff);color:#fff}
+#song.playing::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#fff;animation:tw 1s infinite}
+.hh{position:fixed;font-size:26px;pointer-events:none;transform:translate(-50%,-50%);animation:hh 1.4s ease-out forwards;z-index:5}
+@keyframes hh{to{transform:translate(-50%,-220%) scale(1.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<h1>Feliz Navidad, mi Davi 🎄</h1>
+
+<svg class="tree" id="tree" viewBox="0 0 300 380" role="img" aria-label="Árbol de Navidad con luces y corazones">
+  <ellipse cx="150" cy="366" rx="110" ry="9" fill="rgba(0,0,0,.25)"/>
+  <rect x="132" y="296" width="36" height="52" rx="4" fill="#8a5a3c"/>
+  <polygon class="tier" points="150,95 52,215 248,215"/>
+  <polygon class="tier" points="150,60 38,190 262,190" transform="translate(0,35)"/>
+  <polygon class="tier" points="150,45 28,170 272,170" transform="translate(0,95)"/>
+  <polygon class="tier" points="150,70 70,160 230,160" transform="translate(0,-22)"/>
+  <g id="leds"></g>
+  <path class="star" d="M150 6l9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z"/>
+  <g id="orns"></g>
+  <g><rect x="50" y="322" width="46" height="34" rx="4" fill="#ff9ec1"/><rect x="69" y="322" width="8" height="34" fill="#ffd36b"/>
+     <rect x="198" y="316" width="54" height="40" rx="4" fill="#c9a8ff"/><rect x="222" y="316" width="8" height="40" fill="#ffd36b"/>
+     <rect x="100" y="334" width="34" height="22" rx="3" fill="#fff0f5"/><rect x="113" y="334" width="8" height="22" fill="#ff7aa8"/></g>
+</svg>
+
+<p class="msg" id="msg">La amo mucho, Davi ❤️</p>
+<p class="sub" id="sub">Toque el árbol o los corazones</p>
+<div class="btns">
+  <button id="btn" aria-pressed="false">✨ Encender las luces</button>
+  <button id="song" aria-pressed="false">🎵 Reproducir canción</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ---- Edite aquí las frases que salen al tocar los corazones del árbol ---- */
+const FRASES = [
+  'La amo mucho, Davi ❤️',
+  'Usted es mi mejor regalo de Navidad 🎁',
+  'Con usted, todo brilla más ✨',
+  'Gracias por existir, mi niña preciosa 🌷',
+  'Mi deseo de Navidad: usted, siempre 💖'
+];
+const CANCION = 'audio/cancion.mp3';   // guarde aquí su canción (MP3) y cambie el nombre si quiere
+const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mk = (p, tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+
+/* luces */
+[[150,110],[128,140],[172,138],[110,180],[150,170],[192,178],[88,215],[130,214],[174,212],[214,218],[70,255],[110,252],[150,246],[192,250],[232,258],[96,290],[140,285],[176,288],[210,292]]
+  .forEach(([x,y]) => mk($('leds'), 'circle', { class:'led', cx:x, cy:y, r:5 }));
+/* adornos de corazón (tocables) */
+const HEART = 'M0 6C-9-2-8-10 0-7 8-10 9-2 0 6z';
+[[118,162,'#ff7aa8'],[184,150,'#ffd36b'],[96,236,'#ffd36b'],[158,222,'#ff7aa8'],[208,244,'#ff7aa8'],[120,270,'#ffd36b'],[166,268,'#ff7aa8'],[78,282,'#ff7aa8']]
+  .forEach(([x,y,c], i) => {
+    const g = mk($('orns'), 'g', { class:'orn', transform:`translate(${x} ${y}) scale(1.5)`, tabindex:0, role:'button', 'aria-label':'Corazón con un mensaje' });
+    mk(g, 'path', { d:HEART, fill:c, stroke:'#fff', 'stroke-width':.8 });
+    g.addEventListener('click', e => { e.stopPropagation(); say(); burst(e.clientX, e.clientY); });
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const r = g.getBoundingClientRect(); say(); burst(r.x + r.width/2, r.y); } });
+  });
+
+/* mensajes */
+let n = 0, lit = false;
+function say() { lights(true); $('msg').classList.add('on-msg'); $('msg').textContent = FRASES[n++ % FRASES.length]; $('sub').textContent = 'Toque otro corazón 💗'; }
+function lights(on) {
+  lit = on; $('tree').classList.toggle('on', on);
+  $('btn').textContent = on ? '🌙 Apagar las luces' : '✨ Encender las luces'; $('btn').setAttribute('aria-pressed', on);
+}
+$('btn').onclick = () => {
+  if (lit) { lights(false); $('msg').classList.remove('on-msg'); $('sub').textContent = 'Toque el árbol o los corazones'; return; }
+  lights(true); $('msg').classList.add('on-msg'); $('msg').textContent = FRASES[0]; $('sub').textContent = 'Toque los corazones del árbol 💗';
+  const r = $('tree').getBoundingClientRect(); for (let i = 0; i < 12; i++) setTimeout(() => burst(r.x + Math.random() * r.width, r.y + r.height * (.2 + Math.random() * .6)), i * 120);
+};
+$('tree').onclick = e => { if (!lit) $('btn').click(); else burst(e.clientX, e.clientY); };
+
+function burst(x, y) {
+  if (reduce) return;
+  const s = document.createElement('span'); s.className = 'hh'; s.textContent = ['❤️','💖','💕','✨'][Math.random() * 4 | 0];
+  s.style.left = x + 'px'; s.style.top = y + 'px'; document.body.appendChild(s); setTimeout(() => s.remove(), 1500);
+}
+
+/* canción (solo suena al presionar el botón) */
+const audio = new Audio(CANCION); audio.loop = true; audio.volume = .6;
+let tt; const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 4500); };
+const setSong = on => { $('song').classList.toggle('playing', on); $('song').setAttribute('aria-pressed', on); $('song').textContent = on ? '⏸ Pausar canción' : '🎵 Reproducir canción'; };
+$('song').onclick = () => {
+  if (!audio.paused) { audio.pause(); setSong(false); return; }
+  audio.play().then(() => { setSong(true); if (!lit) lights(true); })
+    .catch(() => toast('Aún no está la canción. Guárdela como audio/cancion.mp3'));
+};
+
+/* nieve (canvas ligero) */
+const cv = $('snow'), cx = cv.getContext('2d'); let W, H, flakes = [];
+function size() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+addEventListener('resize', size); size();
+if (!reduce) {
+  flakes = Array.from({ length: Math.min(70, W / 10 | 0) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.6, v: .4 + Math.random() * 1, d: Math.random() * 6 }));
+  (function draw() {
+    cx.clearRect(0, 0, W, H); cx.fillStyle = 'rgba(255,255,255,.85)'; cx.beginPath();
+    for (const f of flakes) { f.y += f.v; f.d += .01; f.x += Math.sin(f.d) * .4; if (f.y > H) { f.y = -5; f.x = Math.random() * W; } cx.moveTo(f.x, f.y); cx.arc(f.x, f.y, f.r, 0, 6.3); }
+    cx.fill(); requestAnimationFrame(draw);
+  })();
+}
+</script>
+</body>
+</html>
